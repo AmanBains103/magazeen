@@ -101,6 +101,30 @@ export class ContentManager {
         return text.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(word => word.length > 0).length;
     }
 
+    toggleChatSelection(chatId) {
+        const chat = this.content.claudeChats.find(c => c.id === chatId);
+        if (chat) {
+            chat.selected = !chat.selected;
+            this.saveContent();
+            return chat.selected;
+        }
+        return false;
+    }
+
+    getSelectedChats() {
+        return this.content.claudeChats.filter(chat => chat.selected);
+    }
+
+    selectAllChats() {
+        this.content.claudeChats.forEach(chat => chat.selected = true);
+        this.saveContent();
+    }
+
+    deselectAllChats() {
+        this.content.claudeChats.forEach(chat => chat.selected = false);
+        this.saveContent();
+    }
+
     importClaudeChatsFromFile(filePath) {
         try {
             if (!this.fsUtils.existsSync(filePath)) {
@@ -133,7 +157,8 @@ export class ContentManager {
                         insights: "", // Default or to be filled manually
                         category: "Claude Import", // Default category
                         dateAdded: chat.created_at || new Date().toISOString(), // Use Claude's creation date
-                        originalImportDate: new Date().toISOString() // Mark when it was imported
+                        originalImportDate: new Date().toISOString(), // Mark when it was imported
+                        selected: false // Track selection status for magazine generation
                     };
 
                     // Avoid duplicates based on ID
